@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from flask import Flask, render_template_string
+from flask import Flask, redirect, render_template_string, request
 
 app = Flask(__name__)
 
@@ -18,13 +18,20 @@ HTML = """
   <title>Danh sách User</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 40px; }
-    table { border-collapse: collapse; width: 420px; margin-top: 16px; }
+    form { margin-bottom: 16px; }
+    input { padding: 6px 10px; }
+    button { padding: 6px 12px; cursor: pointer; }
+    table { border-collapse: collapse; width: 420px; }
     th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; }
     th { background: #f2f2f2; }
   </style>
 </head>
 <body>
   <h2>Danh sách User ({{ db_type }})</h2>
+  <form method="post" action="/add">
+    <input type="text" name="name" placeholder="Nhập tên user..." required>
+    <button type="submit">Thêm User</button>
+  </form>
   <table>
     <tr><th>ID</th><th>Name</th></tr>
     {% for u in users %}
@@ -83,6 +90,25 @@ def index():
     finally:
         conn.close()
     return render_template_string(HTML, users=users, db_type=db_type)
+
+@app.route("/add", methods=["POST"])
+def add_user():
+    name = request.form.get("name", "").strip()
+    if name:
+        init_db()
+        conn, db_type = get_conn()
+        try:
+            cur = conn.cursor()
+            sql = (
+                'INSERT INTO "user" (name) VALUES (%s);'
+                if db_type == "PostgreSQL"
+                else 'INSERT INTO "user" (name) VALUES (?);'
+            )
+            cur.execute(sql, (name,))
+            conn.commit()
+        finally:
+            conn.close()
+    return redirect("/")
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
