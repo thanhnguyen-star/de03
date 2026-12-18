@@ -66,7 +66,7 @@ def init_db():
                 if db_type == "PostgreSQL"
                 else 'INSERT INTO "user" (name) VALUES (?);'
             )
-            cur.execute(sql, ("Nguyen Van A",))
+            cur.execute(sql, ("Nguyen Van A Ca 2",))
             cur.execute(sql, ("Tran Thi B",))
         conn.commit()
     finally:
